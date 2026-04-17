@@ -1,7 +1,7 @@
 import asyncio
-import os
 
 from telethon import TelegramClient
+from telethon.sessions import StringSession
 
 from bot import get_required_env, load_dotenv, parse_int_env
 
@@ -13,7 +13,7 @@ async def main() -> None:
     api_hash = get_required_env("API_HASH")
     phone_number = get_required_env("PHONE_NUMBER")
 
-    client = TelegramClient("session_generator", api_id, api_hash)
+    client = TelegramClient(StringSession(), api_id, api_hash)
     await client.start(phone=phone_number)
 
     session_string = client.session.save()

@@ -75,16 +75,26 @@ def parse_int_env(name: str) -> int:
 
 def parse_target_channels() -> list[str]:
     raw_value = os.getenv("TARGET_CHANNELS", "").strip()
-    if not raw_value:
-        single_target = os.getenv("TARGET_CHANNEL", "").strip()
-        if single_target:
-            return [single_target]
-        raise ValueError("Missing TARGET_CHANNELS in environment or .env file.")
+    if raw_value:
+        channels = parse_channel_list(raw_value)
+        if not channels:
+            raise ValueError("TARGET_CHANNELS must contain at least one channel.")
+        return channels
 
+    fallback_value = os.getenv("TARGET_CHANNEL", "").strip()
+    if fallback_value:
+        channels = parse_channel_list(fallback_value)
+        if not channels:
+            raise ValueError("TARGET_CHANNEL must contain at least one channel.")
+        return channels
+
+    raise ValueError("Missing TARGET_CHANNELS in environment or .env file.")
+
+
+def parse_channel_list(raw_value: str) -> list[str]:
     channels = [item.strip() for item in raw_value.split(",") if item.strip()]
     if not channels:
-        raise ValueError("TARGET_CHANNELS must contain at least one channel.")
-
+        return []
     return channels
 
 
